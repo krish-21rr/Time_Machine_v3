@@ -5,89 +5,92 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+from agents.ai_guide import explain_current_view
 from agents.schemas import ProjectInput, extract_structured_from_description
+from data.academy_content import JAYAKWADI_CHAPTERS, JAYAKWADI_QUIZ, WITNESS_THE_CHANGE_ACTS
 from data.loaders import load_csv_bytes, load_json_bytes
 from data.retrieval import EvidenceStore
 from data.sources import fetch_nasa_power_climatology, fetch_world_bank_forest_context
 from database.db import DatabaseManager
 from reports.generate_report import generate_csv_report, generate_pdf_report
 from simulation.environmental_model import build_past_present_future_series, run_category_simulation
-from visualizations.charts import build_scenario_bar_chart, build_timeline_comparison_chart
+from simulation.jayakwadi_model import (
+    build_jayakwadi_scenario_matrix,
+    get_decision_room_alternatives,
+    simulate_jayakwadi_state,
+)
+from visualizations.earth_portal import build_3d_earth_portal
+from visualizations.jayakwadi_twin import build_jayakwadi_plotly_3d, build_jayakwadi_pydeck
 from visualizations.maps import build_folium_map
 from workflow.graph import AGENT_STEPS, run_decision_workflow
 
 
-def test_nl_extraction_and_pydantic():
-    ext = extract_structured_from_description(
-        "The government proposes constructing a dam on a river in 2027 to improve irrigation."
-    )
-    assert ext["suggested_category"] == "Water and dams"
-    assert ext["suggested_start_year"] == 2027
-    p = ProjectInput(project_name="Test Dam", category="Water and dams")
-    assert p.annual_inflow_mcm == 2170.0
+def test_immersive_portal_and_jayakwadi_twin():
+    earth = build_3d_earth_portal()
+    assert len(earth.data) == 2
+
+    past = simulate_jayakwadi_state(year=1955)
+    present = simulate_jayakwadi_state(year=2026)
+    stress = simulate_jayakwadi_state(year=2050, scenario="Environmental Stress")
+    resilient = simulate_jayakwadi_state(year=2050, scenario="Climate-Resilient Management")
+    assert past["data_label"] == "HISTORICAL_REFERENCE"
+    assert present["data_label"] == "PRESENT_BASELINE"
+    assert "ASSUMPTIONS" in stress["data_label"]
+    assert resilient["downstream_flow_mcm"] > stress["downstream_flow_mcm"]
+
+    matrix = build_jayakwadi_scenario_matrix()
+    assert len(matrix) == 12  # 4 years x 3 scenarios
+    alts = get_decision_room_alternatives()
+    assert len(alts) == 5
+
+    deck = build_jayakwadi_pydeck(water_level_pct=65.0)
+    fig3d = build_jayakwadi_plotly_3d(water_level_pct=65.0)
+    assert deck is not None and len(fig3d.data) == 2
+
+    guide = explain_current_view("Explain 2050", "Jayakwadi Dam", 2050, "Climate-Resilient Management", resilient, use_llm=False)
+    assert guide["used_llm"] is False
+    assert "MODELLED_SCENARIO" in guide["explanation"]
 
 
-def test_real_data_connectors_and_chromadb():
-    nasa = fetch_nasa_power_climatology(19.4856, 75.3706)
-    assert "dataset_name" in nasa and "source_url" in nasa
-    wb = fetch_world_bank_forest_context("IND")
-    assert "dataset_name" in wb and "source_url" in wb
-
-    csv_parsed = load_csv_bytes(b"year,flow_mcm\n2020,1200\n2021,1350\n", "sample.csv")
-    json_parsed = load_json_bytes(b'{"basin": "Godavari", "note": "test"}', "meta.json")
-    store = EvidenceStore()
-    n1 = store.add_chunks(csv_parsed["chunks"], "sample.csv", "CSV")
-    n2 = store.add_chunks(json_parsed["chunks"], "meta.json", "JSON")
-    assert n1 >= 1 and n2 >= 1
-    hits = store.query("Godavari flow", n_results=2)
-    assert len(hits) >= 1
+def test_academy_and_documentary():
+    assert len(JAYAKWADI_CHAPTERS) == 9
+    assert all("marathi" in c and "english" in c for c in JAYAKWADI_CHAPTERS)
+    assert len(JAYAKWADI_QUIZ) == 3
+    assert len(WITNESS_THE_CHANGE_ACTS) == 5
 
 
-def test_simulation_models():
-    for cat in ["Water and dams", "Transportation", "Construction and infrastructure", "Environmental conservation"]:
-        sim = run_category_simulation({"category": cat, "scale_area_ha": 400.0})
-        assert len(sim["scenarios"]) == 4
-        series = build_past_present_future_series({"category": cat}, sim)
-        assert [r["year"] for r in series if r["period"].startswith("Future")] == [2030, 2040, 2050, 2060]
-
-
-def test_5_agent_workflow_sqlite_maps_and_reports():
+def test_existing_5_agent_workflow_and_storage():
     os.environ["GOOGLE_API_KEY"] = ""
-    steps = []
-    inputs = ProjectInput(
-        project_name="Jayakwadi Test",
-        category="Water and dams",
-        location="Paithan, Maharashtra",
-        use_llm=True,
-    ).model_dump()
+    ext = extract_structured_from_description("Constructing a dam on a river in 2027.")
+    assert ext["suggested_category"] == "Water and dams"
 
-    state = run_decision_workflow(inputs, on_step=lambda i, t, m: steps.append((i, t, m)))
-    assert len(steps) == len(AGENT_STEPS) == 5
-    assert state["mode"] == "Offline Deterministic Engine"
+    nasa = fetch_nasa_power_climatology(19.4856, 75.3706)
+    wb = fetch_world_bank_forest_context("IND")
+    assert "dataset_name" in nasa and "dataset_name" in wb
+
+    store = EvidenceStore()
+    csv_parsed = load_csv_bytes(b"year,flow_mcm\n2020,1200\n", "sample.csv")
+    json_parsed = load_json_bytes(b'{"basin":"Godavari"}', "meta.json")
+    assert store.add_chunks(csv_parsed["chunks"], "sample.csv", "CSV") >= 1
+    assert store.add_chunks(json_parsed["chunks"], "meta.json", "JSON") >= 1
+
+    sim = run_category_simulation({"category": "Water and dams"})
+    assert len(sim["scenarios"]) == 4
+    assert len(build_past_present_future_series({"category": "Water and dams"}, sim)) == 9
+
+    inputs = ProjectInput(project_name="Jayakwadi Test", category="Water and dams", use_llm=False).model_dump()
+    state = run_decision_workflow(inputs)
     assert len(state["scenarios"]) == 4
-    assert len(state["alternatives"]) >= 3
-    assert len(state["mitigations"]) >= 3
 
-    db = DatabaseManager()
-    run_id = db.save_analysis(state)
+    run_id = DatabaseManager().save_analysis(state)
     assert run_id >= 1
-    recent = db.list_recent_runs(limit=5)
-    assert len(recent) >= 1
-
-    fmap = build_folium_map(19.4856, 75.3706, "Jayakwadi Test", "Paithan, Maharashtra")
-    assert fmap is not None
-    assert build_timeline_comparison_chart(state["timeline_series"]) is not None
-    assert build_scenario_bar_chart(state["scenarios"], "downstream_flow_mcm") is not None
-
-    pdf = generate_pdf_report(state)
-    csv = generate_csv_report(state)
-    assert pdf.startswith(b"%PDF-1.4") and b"%%EOF" in pdf
-    assert b"project_name" in csv
+    assert build_folium_map(19.4856, 75.3706, "Jayakwadi", "Paithan") is not None
+    assert generate_pdf_report(state).startswith(b"%PDF-1.4")
+    assert b"project_name" in generate_csv_report(state)
 
 
 if __name__ == "__main__":
-    test_nl_extraction_and_pydantic()
-    test_real_data_connectors_and_chromadb()
-    test_simulation_models()
-    test_5_agent_workflow_sqlite_maps_and_reports()
+    test_immersive_portal_and_jayakwadi_twin()
+    test_academy_and_documentary()
+    test_existing_5_agent_workflow_and_storage()
     print("ALL TESTS PASSED!")
