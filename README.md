@@ -1,15 +1,16 @@
-# TIME MACHINE — AI-Powered Environmental Decision Intelligence
+# TIME MACHINE 2.0 — Simple, Visual, Impact-Based Decision Simulator
 
-TIME MACHINE helps users understand how present-day decisions (dams, highways, urban expansion, energy, forestry) affect the environment, society, and future scenarios across **Past**, **Present**, and **Future (2030–2060)**.
+TIME MACHINE helps ordinary people understand:
+> *"If we make this decision today, how will the surrounding environment and people's lives change in the future?"*
 
-## Architecture
-- **UI (`app.py`, `components/ui.py`)**: Light off-white & deep forest green Streamlit interface with 6 sections (*Overview*, *New Decision*, *Environmental Analysis*, *Future Scenarios*, *Alternative Solutions*, *Reports and History*).
-- **5-Agent LangGraph Workflow (`workflow/graph.py`, `agents/`)**: Pydantic-validated *Research*, *Environmental Impact*, *Future Scenario*, *Solution*, and *Verification* agents.
-- **Scientific Simulation Engine (`simulation/`)**: Modular water-balance, land-use, transport, and environmental/forestry screening models.
-- **Real Data & RAG (`data/`)**: Live NASA POWER climatology and World Bank Open Data connectors, India/Maharashtra water & weather portal checks, plus PDF/CSV/JSON/Webpage ingestion into ChromaDB.
-- **Storage & Reports (`database/db.py`, `reports/generate_report.py`)**: SQLite persistence and downloadable PDF & CSV reports.
+## Features
+- **5 Simple Sections**: **A. EXPLORE**, **B. MAKE A DECISION**, **C. IMPACT ANALYSIS**, **D. EXPLORE THE FUTURE**, **E. REPORT**.
+- **10 Project Categories**: Dam & Water Projects (including Jayakwadi Dam Flow-Regulation Upgrade), Deforestation, Roads & Highways, Urban Construction, Industrial Development, Mining, Solar & Wind Energy, Agricultural Expansion, Riverfront Development, and Waste Management.
+- **Words Before Numbers**: Clear Positive Impacts, Negative Impacts, *"How Will This Place Change?"* (Today, After 10 Years, After 25 Years across 8 surrounding dimensions), and 6 separate domain impact indicators with explicit calculation methods and confidence labels.
+- **5-Agent LangGraph Workflow**: Research, Environmental Impact, Future Scenario, Alternative/Solution, and Verification agents — works offline without API keys using deterministic screening models, or with Gemini when `GOOGLE_API_KEY` is set.
+- **Real Data & Evidence**: NASA POWER climatology, World Bank Open Data, Folium maps, SQLite run history, ChromaDB document indexing (PDF/CSV/JSON), and downloadable PDF/CSV reports.
 
-## Setup & Run (Windows)
+## Setup & Run (Windows 11)
 ```cmd
 .venv\Scripts\activate
 python -m pip install -r requirements.txt
@@ -17,9 +18,7 @@ copy .env.example .env
 python -m streamlit run app.py
 ```
 
-Add `GOOGLE_API_KEY` to `.env` to enable Gemini AI explanations. The platform also runs completely offline in **Offline Deterministic Engine** mode without API keys.
-
-## Streamlit Community Cloud Deployment
-1. Push the repository to GitHub (excluding `.env`, `data/time_machine.db`, `data/chroma_db/`, and `data/cache/`).
-2. In Streamlit Community Cloud, set the main file path to `app.py`.
-3. Optionally add `GOOGLE_API_KEY` in **App Settings → Secrets**.
+Run automated tests:
+```cmd
+.venv\Scripts\python.exe tests\test_time_machine.py
+```

@@ -21,6 +21,7 @@ class DecisionState(TypedDict, total=False):
     sim_result: dict[str, Any]
     scenarios: list[dict[str, Any]]
     forest_projection: dict[str, Any] | None
+    plain_impacts: dict[str, Any]
     scenario_output: dict[str, Any]
     timeline_series: list[dict[str, Any]]
     solution_output: dict[str, Any]

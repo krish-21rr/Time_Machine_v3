@@ -4,96 +4,121 @@ from dotenv import load_dotenv
 load_dotenv()
 
 APP_NAME = "TIME MACHINE"
-APP_TAGLINE = "AI-Powered Environmental Decision Intelligence & Future Simulation Platform"
-CTA_TEXT = "Explore the future impact of your decisions."
+APP_TAGLINE = "If we make this decision today, how will the surrounding environment and people's lives change in the future?"
 
 PROJECT_CATEGORIES = [
-    "Water and dams",
-    "Construction and infrastructure",
-    "Transportation",
-    "Industrial development",
-    "Agriculture",
-    "Energy",
-    "Urban development",
-    "Environmental conservation",
-    "Other",
+    "Dam and Water Projects",
+    "Deforestation and Forest Clearing",
+    "Roads and Highways",
+    "Buildings and Urban Construction",
+    "Industrial Development",
+    "Mining and Quarrying",
+    "Solar and Wind Energy Projects",
+    "Agricultural Expansion",
+    "Riverfront Development",
+    "Waste Management Projects",
 ]
 
-EXAMPLE_DECISIONS = {
-    "Dam on Godavari River (Jayakwadi Pilot)": {
-        "project_name": "Jayakwadi Multi-Purpose Dam & Flow Regulation",
-        "category": "Water and dams",
-        "description": (
-            "The government proposes constructing/expanding a dam on the Godavari river at Paithan "
-            "to improve irrigation and electricity production while supplying municipal drinking water."
-        ),
+SAMPLE_PROJECTS = {
+    "Jayakwadi Dam Flow-Regulation Upgrade (Maharashtra)": {
+        "project_name": "Jayakwadi Dam Upgrade & Flow-Regulation Plan",
+        "category": "Dam and Water Projects",
         "location": "Jayakwadi Dam, Paithan, Maharashtra",
         "latitude": 19.4856,
         "longitude": 75.3706,
         "scale_area_ha": 3500.0,
         "start_year": 2026,
-        "completion_year": 2031,
-        "benefits": "Irrigation water security for Marathwada, clean hydropower, municipal supply.",
-        "concerns": "Downstream river flow reduction in dry seasons, reservoir evaporation, resettlement.",
+        "completion_year": 2030,
+        "description": (
+            "Proposed operational upgrade and flow-regulation plan at the existing Jayakwadi Dam on the "
+            "Godavari River to improve irrigation reliability and municipal water supply while managing downstream releases."
+        ),
+        "benefits": "More reliable irrigation for Marathwada farms, municipal drinking water security, and clean hydropower.",
+        "concerns": "Reduced dry-season downstream river flow, high summer evaporation, and aquatic habitat stress.",
         "annual_inflow_mcm": 2170.0,
         "proposed_storage_mcm": 1020.0,
         "baseline_downstream_mcm": 1450.0,
-        "environmental_release_pct": 30,
+        "environmental_release_pct": 25,
         "affected_population": 4500,
     },
-    "Highway Through Forest Corridor": {
-        "project_name": "Western Ghats Four-Lane Highway Expansion",
-        "category": "Transportation",
-        "description": (
-            "Widen a 45 km regional road passing near forested hills to reduce freight travel time "
-            "and improve rural market connectivity."
-        ),
-        "location": "Nashik-Igatpuri Corridor, Maharashtra",
+    "Clear 500 ha Forest for Industrial Zone": {
+        "project_name": "Regional Forest Clearing & Industrial Estate",
+        "category": "Deforestation and Forest Clearing",
+        "location": "Vidarbha Forest Edge, Maharashtra",
+        "latitude": 20.9320,
+        "longitude": 77.7523,
+        "scale_area_ha": 500.0,
+        "start_year": 2026,
+        "completion_year": 2029,
+        "description": "Clear 500 hectares of forest land to establish a new industrial manufacturing zone.",
+        "benefits": "Industrial land availability, new businesses, jobs, and road connectivity.",
+        "concerns": "Loss of forest habitat, wildlife corridor fragmentation, soil erosion, and carbon loss.",
+        "affected_population": 1200,
+    },
+    "Highway Through Forested Hills": {
+        "project_name": "Four-Lane Forest Corridor Highway",
+        "category": "Roads and Highways",
+        "location": "Western Ghats Corridor, Maharashtra",
         "latitude": 19.6967,
         "longitude": 73.5625,
         "scale_area_ha": 280.0,
         "start_year": 2026,
         "completion_year": 2029,
-        "benefits": "Faster logistics, lower vehicle idling, improved emergency access.",
-        "concerns": "Tree clearing, wildlife habitat fragmentation, stormwater runoff.",
+        "description": "Construct a four-lane highway through a forested region to shorten inter-city travel times.",
+        "benefits": "Faster travel, improved logistics efficiency, and regional business growth.",
+        "concerns": "Forest fragmentation, disrupted wildlife crossings, noise, air pollution, and ribbon development.",
         "annual_vehicle_km": 3200000.0,
         "emission_factor_kg_per_vehicle_km": 0.21,
         "affected_population": 850,
     },
-    "Solar Park & Green Microgrid": {
-        "project_name": "Solapur Utility-Scale Solar & Agrivoltaics Park",
-        "category": "Energy",
-        "description": (
-            "Develop a 150 MW solar energy facility on semi-arid land with dual-use shade crops "
-            "to replace coal-fired grid electricity."
-        ),
+    "200 ha Residential Township": {
+        "project_name": "Greenfield Residential Township",
+        "category": "Buildings and Urban Construction",
+        "location": "Peri-Urban Pune Belt, Maharashtra",
+        "latitude": 18.5204,
+        "longitude": 73.8567,
+        "scale_area_ha": 200.0,
+        "start_year": 2026,
+        "completion_year": 2031,
+        "description": "Construct a large residential township on 200 hectares of undeveloped open land.",
+        "benefits": "New housing supply, local roads, public facilities, and construction/service jobs.",
+        "concerns": "Loss of open land, higher stormwater runoff, rising groundwater demand, and urban heat.",
+        "affected_population": 6000,
+    },
+    "Solar Energy Park (320 ha)": {
+        "project_name": "Solapur Utility-Scale Solar Park",
+        "category": "Solar and Wind Energy Projects",
         "location": "Solapur District, Maharashtra",
         "latitude": 17.6599,
         "longitude": 75.9064,
         "scale_area_ha": 320.0,
         "start_year": 2026,
         "completion_year": 2028,
-        "benefits": "Clean renewable electricity, lower carbon emissions, rural job creation.",
-        "concerns": "Land conversion, panel-washing water demand in dry months.",
-        "affected_population": 120,
+        "description": "Develop a large solar park to generate clean electricity and replace fossil-fuel power.",
+        "benefits": "Renewable electricity generation, lower greenhouse emissions, and clean energy jobs.",
+        "concerns": "Land-use conversion, local habitat disturbance, and water needed for panel cleaning.",
+        "affected_population": 150,
     },
 }
 
-# Design tokens — Off-white + Deep Forest Green + Charcoal
+# Off-white, Deep Forest Green, Muted Beige, Soft Green/Red/Grey palette
 COLORS = {
-    "bg": "#F7F9F7",
+    "bg": "#F8F9F6",
     "surface": "#FFFFFF",
+    "beige": "#EFECE6",
     "primary": "#1B4332",
     "secondary": "#2D6A4F",
-    "accent": "#52796F",
-    "muted_bg": "#E9F0EC",
     "text": "#1F2933",
     "muted_text": "#52606D",
-    "border": "#D5E0D8",
-    "green": "#15803D",
-    "amber": "#B45309",
-    "red": "#B91C1C",
-    "grey": "#64748B",
+    "border": "#DCE2DC",
+    "pos_bg": "#ECFDF5",
+    "pos_border": "#86EFAC",
+    "pos_text": "#166534",
+    "neg_bg": "#FEF2F2",
+    "neg_border": "#FCA5A5",
+    "neg_text": "#991B1B",
+    "unc_bg": "#F1F5F9",
+    "unc_text": "#475569",
 }
 
 DB_PATH = os.getenv("TM_DB_PATH", os.path.join("data", "time_machine.db"))

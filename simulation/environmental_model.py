@@ -10,12 +10,12 @@ from simulation.water_model import simulate_water_balance
 
 def run_category_simulation(params: dict[str, Any]) -> dict[str, Any]:
     """Dispatch to the appropriate scientific screening model based on project category."""
-    cat = str(params.get("category", "Water and dams")).lower()
-    if "water" in cat or "dam" in cat:
+    cat = str(params.get("category", "Dam and Water Projects")).lower()
+    if "water" in cat or "dam" in cat or "riverfront" in cat:
         return simulate_water_balance(params)
-    if "transport" in cat:
+    if "transport" in cat or "road" in cat or "highway" in cat:
         return simulate_transport(params)
-    if "conservation" in cat or "deforest" in str(params.get("description", "")).lower():
+    if "conservation" in cat or "deforest" in cat or "forest" in cat or "deforest" in str(params.get("description", "")).lower():
         proj = run_forestry_projection(
             params,
             historical_records=params.get("forest_historical_data") or None,

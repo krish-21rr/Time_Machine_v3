@@ -95,7 +95,17 @@ def generate_pdf_report(state: dict[str, Any]) -> bytes:
     wrap(state.get("executive_summary", ""))
     wrap(state.get("research_output", {}).get("summary", ""))
 
-    heading("3. Simulation Results & Scenario Comparison")
+    plain = state.get("plain_impacts", {})
+    if plain:
+        heading("3. Positive & Negative Impacts")
+        for p in plain.get("positive_impacts", []):
+            wrap(p, prefix="+ ")
+        for n in plain.get("negative_impacts", []):
+            wrap(n, prefix="- ")
+        heading("4. Future Environmental Changes")
+        wrap(plain.get("future_explanation", ""))
+
+    heading("5. Simulation Results & Scenario Comparison")
     for sc in state.get("scenarios", []):
         wrap(" | ".join(f"{k}: {v}" for k, v in sc.items()), prefix="- ")
 
